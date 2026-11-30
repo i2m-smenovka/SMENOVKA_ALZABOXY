@@ -1,7 +1,7 @@
 /* Smenovka – pomocný skript appky: pamätá si obal (stránku, ikony), aby sa appka otvorila hneď,
    a prijíma upozornenia (Firebase Cloud Messaging), aj keď je appka zavretá.
    Údaje smenovky sa sem neukladajú – tie sú stále v Google Sheete a na Google Disku. */
-const VERZIA = 'smenovka-obal-5';
+const VERZIA = 'smenovka-obal-6';
 const SUBORY = ['./', './index.html', './manifest.webmanifest', './push-config.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './logo-i2m.png'];
 try { importScripts('push-config.js'); } catch (e) {}
 if (self.FIREBASE_CONFIG && self.VAPID_KEY) {
