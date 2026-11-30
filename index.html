@@ -31,19 +31,32 @@
 </head>
 <body>
 <div id="uvod"><img src="icon-512.png" alt="Smenovka" style="border-radius:24px"><img src="logo-i2m.png" alt="I2M" style="width:90px;height:90px;margin-top:-6px"><div class="bar"><i></i></div><div id="uvodTxt">Načítavam smenovku…</div></div>
+<div id="pruhZnova" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;max-width:520px;margin:0 auto;background:#141716;color:#fff;border-radius:14px;padding:12px 14px;gap:8px;align-items:center;flex-wrap:wrap;font:600 14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)"><span style="flex:1 1 100%">Smenovka sa nenačítala?</span><button id="znova" type="button" style="border:0;border-radius:10px;background:#6CBD45;color:#fff;font:inherit;font-weight:800;padding:10px 14px">🔄 Skúsiť znova</button><button id="priamo" type="button" style="border:0;border-radius:10px;background:#fff;color:#141716;font:inherit;font-weight:800;padding:10px 14px">Otvoriť priamo</button><button id="zavriet" type="button" style="border:0;background:transparent;color:#bbb;font:inherit;padding:10px 6px;margin-left:auto">✕</button></div>
 <script>
+  var UVOD_OK = false;
   (function () {
-    var uvod = document.getElementById('uvod'), txt = document.getElementById('uvodTxt');
+    var uvod = document.getElementById('uvod'), txt = document.getElementById('uvodTxt'), pruh = document.getElementById('pruhZnova');
     if (!/^https:\/\/script\.google\.com\//.test(SMENOVKA_URL)) { txt.innerHTML = 'V súbore <b>index.html</b> ešte nie je vložený odkaz na smenovku (SMENOVKA_URL).'; return; }
     var f = document.createElement('iframe');
     f.src = SMENOVKA_URL;
     f.title = 'Smenovka ALZABOXY';
     f.allow = 'camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; web-share';
-    f.addEventListener('load', function () { uvod.classList.add('skry'); });
     document.body.appendChild(f);
-    setTimeout(function () { uvod.classList.add('skry'); }, 15000);   // keby sa „load“ neohlásil
-    window.addEventListener('offline', function () { uvod.classList.remove('skry'); txt.textContent = 'Nie je pripojenie na internet – smenovka sa načíta, keď sa pripojenie vráti.'; });
-    window.addEventListener('online', function () { location.reload(); });
+    /* úvod sa skryje, až keď sa smenovka naozaj spustí (pošle správu) – nie hneď po načítaní stránky Google (vtedy je ešte biela) */
+    window.addEventListener('message', function (e) {
+      try { if (!UVOD_OK && /(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) { UVOD_OK = true; uvod.classList.add('skry'); pruh.style.display = 'none'; } } catch (x) {}
+    });
+    /* staršia verzia smenovky správu neposiela – po načítaní stránky ešte chvíľu počkať */
+    setTimeout(function () {   // po 12 s bez odozvy: úvod preč a dole pruh „Skúsiť znova / Otvoriť priamo“ (namiesto bielej obrazovky); zmizne, keď sa smenovka ozve
+      if (UVOD_OK) return;
+      uvod.classList.add('skry'); pruh.style.display = 'flex';
+    }, 12000);
+    pruh.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'znova') location.reload(); else if (b.id === 'priamo') location.href = SMENOVKA_URL; else pruh.style.display = 'none';
+    });
+    window.addEventListener('offline', function () { if (UVOD_OK) return; txt.textContent = 'Nie je pripojenie na internet – smenovka sa načíta, keď sa pripojenie vráti.'; });
+    window.addEventListener('online', function () { if (!UVOD_OK) location.reload(); });
   })();
   /* smenovka dá vedieť, že je nasadená nová verzia – obal sa obnoví celý (načíta sa nová verzia) */
   window.addEventListener('message', function (e) {
