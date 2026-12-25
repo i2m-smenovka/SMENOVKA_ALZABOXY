@@ -33,6 +33,7 @@ var SMENOVKA_URL = "https://smenovka-i2m.web.app/app.html";
   #uvod .bar i { display: block; width: 40%; height: 100%; background: #6CBD45; animation: b 1.1s ease-in-out infinite; }
   @keyframes b { 0% { margin-left: -40% } 100% { margin-left: 100% } }
   #uvod.skry { opacity: 0; pointer-events: none; }
+  #uvod.skry .bar i { animation: none; }
 </style>
 </head>
 <body>
@@ -43,7 +44,7 @@ var SMENOVKA_URL = "https://smenovka-i2m.web.app/app.html";
   (function () {
     var uvod = document.getElementById('uvod'), txt = document.getElementById('uvodTxt'), pruh = document.getElementById('pruhZnova'), T0 = Date.now(), UVOD_MIN = 3600;
     /* animácia (dodávka s logom) beží aspoň UVOD_MIN ms, aby sa stihla ukázať – potom sa úvod skryje, len čo je smenovka pripravená; ťuknutie ju preskočí */
-    function uvodSkry() { var zost = UVOD_MIN - (Date.now() - T0); if (zost > 0) return setTimeout(uvodSkry, zost); uvod.classList.add('skry'); setTimeout(function () { var v = document.getElementById('uvodVid'); if (v) try { v.pause(); } catch (e) {} }, 400); }
+    function uvodSkry() { var zost = UVOD_MIN - (Date.now() - T0); if (zost > 0) return setTimeout(uvodSkry, zost); uvod.classList.add('skry'); setTimeout(function () { var v = document.getElementById('uvodVid'); if (v) try { v.pause(); v.removeAttribute('src'); v.remove(); } catch (e) {} uvod.style.display = 'none'; }, 400); }   /* úvod úplne preč – nič nebeží nad appkou a posúvanie je plynulé */
     uvod.addEventListener('click', function () { if (UVOD_OK) { UVOD_MIN = 0; uvodSkry(); } });
     if (!/^https:\/\/(script\.google\.com|smenovka-i2m\.web\.app|smenovka-i2m\.firebaseapp\.com)\//.test(SMENOVKA_URL)) { txt.innerHTML = 'V súbore <b>index.html</b> ešte nie je vložený odkaz na smenovku (SMENOVKA_URL).'; return; }
     var f = document.createElement('iframe');
