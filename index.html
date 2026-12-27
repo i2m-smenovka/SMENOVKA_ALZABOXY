@@ -43,6 +43,8 @@ var SMENOVKA_URL = "https://smenovka-i2m.web.app/app.html";
   var UVOD_OK = false;
   (function () {
     var uvod = document.getElementById('uvod'), txt = document.getElementById('uvodTxt'), pruh = document.getElementById('pruhZnova'), T0 = Date.now(), UVOD_MIN = 3600;
+    /* úvodná animácia len raz za deň – ďalšie spustenia v ten deň bez videa a bez čakania */
+    try { var uvDen = new Date().toLocaleDateString('sv-SE'); if (localStorage.getItem('i2m_intro_den') === uvDen) { UVOD_MIN = 0; var uvV = document.getElementById('uvodVid'); if (uvV) { uvV.pause(); uvV.remove(); } } else localStorage.setItem('i2m_intro_den', uvDen); } catch (e) {}
     /* animácia (dodávka s logom) beží aspoň UVOD_MIN ms, aby sa stihla ukázať – potom sa úvod skryje, len čo je smenovka pripravená; ťuknutie ju preskočí */
     function uvodSkry() { var zost = UVOD_MIN - (Date.now() - T0); if (zost > 0) return setTimeout(uvodSkry, zost); uvod.classList.add('skry'); setTimeout(function () { var v = document.getElementById('uvodVid'); if (v) try { v.pause(); v.removeAttribute('src'); v.remove(); } catch (e) {} uvod.style.display = 'none'; }, 400); }   /* úvod úplne preč – nič nebeží nad appkou a posúvanie je plynulé */
     uvod.addEventListener('click', function () { if (UVOD_OK) { UVOD_MIN = 0; uvodSkry(); } });
